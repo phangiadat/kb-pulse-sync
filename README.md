@@ -45,9 +45,11 @@ Automated pipeline that scrapes support knowledge-base articles via Zendesk Help
 ## Daily Job Logs
 
 * Scheduled daily via GitHub Actions (`.github/workflows/daily-sync.yml`, `01:00 UTC` / `08:00 GMT+7`) running `pytest` + Docker container sync and uploading `sync.log` as an artifact.
-* **Latest workflow runs & logs:** _Link will be updated immediately after the first GitHub Actions run._
+* **Workflow runs:** https://github.com/phangiadat/kb-pulse-sync/actions/workflows/daily-sync.yml
+* **Verified Docker run log (`added=0 updated=0 skipped=50`, exit `0`):** https://github.com/phangiadat/kb-pulse-sync/actions/runs/50102009705
 
 ## Assistant Sanity Check Screenshot
 
-* Tested in Google AI Studio / Gemini File Search with `"How do I add a YouTube video?"` using the verbatim system prompt.
-* _Screenshot will be added after live verification._
+* Verified via Gemini `FileSearch` tool attached to `fileSearchStores/kbpulsestore-41oa3e83rak2` using the verbatim system prompt (`python main.py --ask "How do I add a YouTube video?"` — Google AI Studio Chat Tools UI does not expose an API-created File Search Store selector).
+* Output cites `Article URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns`.
+* ![Assistant Sanity Check](docs/screenshot.png)

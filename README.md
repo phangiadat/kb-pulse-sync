@@ -57,4 +57,4 @@ Automated pipeline that scrapes support knowledge-base articles via Zendesk Help
 
 * Verified via Gemini `FileSearch` tool attached to `fileSearchStores/kbpulsestore-41oa3e83rak2` using the verbatim system prompt (`python main.py --ask "How do I add a YouTube video?"` — Google AI Studio Chat Tools UI does not expose an API-created File Search Store selector).
 * Output cites `Article URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns`.
-* ![Assistant Sanity Check](docs/screenshot.png)
+* ![Assistant Sanity Check](docs/screenshot.jpg)

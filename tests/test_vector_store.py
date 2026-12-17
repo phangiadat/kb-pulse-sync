@@ -105,3 +105,19 @@ def test_sync_articles_raises_on_operation_timeout_and_error(tmp_path: Path):
             "fileSearchStores/s1",
             upload_delay=0.0,
         )
+
+
+def test_build_genai_client_sets_http_timeout_and_retries(monkeypatch):
+    from kb_sync.vector_store import build_genai_client
+
+    captured = {}
+
+    class DummyClient:
+        def __init__(self, **kwargs):
+            captured.update(kwargs)
+
+    monkeypatch.setattr("kb_sync.vector_store.genai.Client", DummyClient)
+    build_genai_client("test-key")
+    assert captured["api_key"] == "test-key"
+    assert captured["http_options"].timeout == 60_000
+    assert captured["http_options"].retry_options.attempts == 3

@@ -5,6 +5,7 @@ import logging
 import time
 from typing import Any
 
+from google import genai
 from google.genai import types
 
 from kb_sync.cleaner import CleanedArticle
@@ -39,6 +40,21 @@ class SyncStats:
     skipped: int
     files_embedded: int
     chunks_embedded: int
+
+
+def build_genai_client(
+    api_key: str,
+    timeout_ms: int = 60_000,
+    retry_attempts: int = 3,
+) -> genai.Client:
+    """Create a Gemini SDK client with bounded HTTP timeout and transient retries."""
+    return genai.Client(
+        api_key=api_key,
+        http_options=types.HttpOptions(
+            timeout=timeout_ms,
+            retry_options=types.HttpRetryOptions(attempts=retry_attempts),
+        ),
+    )
 
 
 def get_or_create_store(

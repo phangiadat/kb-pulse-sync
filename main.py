@@ -9,12 +9,16 @@ _SRC_DIR = Path(__file__).resolve().parent / "src"
 if str(_SRC_DIR) not in sys.path:
     sys.path.insert(0, str(_SRC_DIR))
 
-from google import genai
-
 from kb_sync.cleaner import clean_and_save_articles
 from kb_sync.config import Config, load_config
 from kb_sync.scraper import scrape_articles
-from kb_sync.vector_store import SyncStats, ask_store, get_or_create_store, sync_articles
+from kb_sync.vector_store import (
+    SyncStats,
+    ask_store,
+    build_genai_client,
+    get_or_create_store,
+    sync_articles,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -33,7 +37,7 @@ def run_pipeline(cfg: Config) -> SyncStats:
         max_tokens_per_chunk=cfg.max_tokens_per_chunk,
         max_overlap_tokens=cfg.max_overlap_tokens,
     )
-    client = genai.Client(api_key=cfg.api_key)
+    client = build_genai_client(cfg.api_key)
     store_name = get_or_create_store(
         client=client,
         store_display_name=cfg.store_display_name,
@@ -62,7 +66,15 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def _configure_utf8_streams() -> None:
+    """Ensure stdout/stderr never crash on Windows cp1252 consoles."""
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
+
+
 def main(argv: list[str] | None = None) -> int:
+    _configure_utf8_streams()
     logging.basicConfig(
         level=logging.INFO,
         format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
@@ -72,7 +84,7 @@ def main(argv: list[str] | None = None) -> int:
     cfg = load_config()
 
     if args.ask:
-        client = genai.Client(api_key=cfg.api_key)
+        client = build_genai_client(cfg.api_key)
         store_name = get_or_create_store(
             client=client,
             store_display_name=cfg.store_display_name,

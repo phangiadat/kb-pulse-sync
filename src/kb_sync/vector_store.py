@@ -237,8 +237,56 @@ def sync_articles(
     )
 
 
-def ask_store(client: Any, store_name: str, question: str, model: str = "gemini-3.5-flash-lite") -> str:
-    """Query the File Search Store using the verbatim OptiBot system prompt."""
+@dataclass(frozen=True)
+class RetrievedCitation:
+    """Grounded source chunk returned by Gemini File Search."""
+
+    title: str
+    file_search_store: str
+    article_url: str
+    snippet: str
+
+
+@dataclass(frozen=True)
+class AskResult:
+    """Assistant answer together with retrieved File Search citations."""
+
+    answer: str
+    citations: list[RetrievedCitation]
+
+
+def extract_citations(response: Any) -> list[RetrievedCitation]:
+    """Extract source file names and metadata from Gemini GroundingMetadata."""
+    candidates = getattr(response, "candidates", None) or []
+    if not candidates:
+        return []
+
+    grounding_metadata = getattr(candidates[0], "grounding_metadata", None)
+    chunks = getattr(grounding_metadata, "grounding_chunks", None) or []
+    citations: list[RetrievedCitation] = []
+    for chunk in chunks:
+        ctx = getattr(chunk, "retrieved_context", None)
+        if not ctx:
+            continue
+        meta = _extract_metadata_map(ctx)
+        citations.append(
+            RetrievedCitation(
+                title=getattr(ctx, "title", None) or "unknown",
+                file_search_store=getattr(ctx, "file_search_store", None) or "",
+                article_url=meta.get("article_url", ""),
+                snippet=(getattr(ctx, "text", None) or "").strip(),
+            )
+        )
+    return citations
+
+
+def ask_store_with_citations(
+    client: Any,
+    store_name: str,
+    question: str,
+    model: str = "gemini-3.5-flash-lite",
+) -> AskResult:
+    """Query the File Search Store and return both the answer and grounding citations."""
     response = client.models.generate_content(
         model=model,
         contents=question,
@@ -253,4 +301,12 @@ def ask_store(client: Any, store_name: str, question: str, model: str = "gemini-
             ],
         ),
     )
-    return response.text or ""
+    return AskResult(
+        answer=response.text or "",
+        citations=extract_citations(response),
+    )
+
+
+def ask_store(client: Any, store_name: str, question: str, model: str = "gemini-3.5-flash-lite") -> str:
+    """Query the File Search Store using the verbatim OptiBot system prompt."""
+    return ask_store_with_citations(client, store_name, question, model=model).answer

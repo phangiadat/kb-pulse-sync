@@ -35,6 +35,11 @@ Automated pipeline that scrapes support knowledge-base articles via Zendesk Help
   ```bash
   python main.py --ask "How do I add a YouTube video?"
   ```
+* **Local Web Chat Playground (connected directly to Gemini File Search Store):**
+  ```bash
+  python ui_test.py
+  # Open http://127.0.0.1:8000 in your browser
+  ```
 
 ## Chunking & Delta Sync Strategy
 

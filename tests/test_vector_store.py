@@ -121,3 +121,50 @@ def test_build_genai_client_sets_http_timeout_and_retries(monkeypatch):
     assert captured["api_key"] == "test-key"
     assert captured["http_options"].timeout == 60_000
     assert captured["http_options"].retry_options.attempts == 3
+
+
+def test_ask_store_with_citations_extracts_grounding_chunks():
+    from kb_sync.vector_store import ask_store_with_citations
+
+    chunk = SimpleNamespace(
+        retrieved_context=SimpleNamespace(
+            title="360051014713-how-to-use-youtube-with-optisigns.md",
+            file_search_store="fileSearchStores/s1",
+            text="# How to Use YouTube with OptiSigns ...",
+            custom_metadata=[
+                _meta("article_id", "360051014713"),
+                _meta(
+                    "article_url",
+                    "https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns",
+                ),
+            ],
+        )
+    )
+    fake_resp = SimpleNamespace(
+        text="* Step 1\n\nArticle URL: https://support.optisigns.com/hc/en-us/articles/360051014713-How-to-Use-YouTube-with-OptiSigns",
+        candidates=[
+            SimpleNamespace(
+                grounding_metadata=SimpleNamespace(grounding_chunks=[chunk])
+            )
+        ],
+    )
+    client = MagicMock()
+    client.models.generate_content.return_value = fake_resp
+
+    result = ask_store_with_citations(client, "fileSearchStores/s1", "How do I add a YouTube video?")
+    assert "Article URL:" in result.answer
+    assert len(result.citations) == 1
+    assert result.citations[0].title == "360051014713-how-to-use-youtube-with-optisigns.md"
+    assert result.citations[0].file_search_store == "fileSearchStores/s1"
+    assert "360051014713-How-to-Use-YouTube-with-OptiSigns" in result.citations[0].article_url
+
+
+def test_ask_store_with_citations_handles_missing_grounding_metadata():
+    from kb_sync.vector_store import ask_store_with_citations
+
+    client = MagicMock()
+    client.models.generate_content.return_value = SimpleNamespace(text="No docs found.", candidates=[])
+
+    result = ask_store_with_citations(client, "fileSearchStores/s1", "Unknown?")
+    assert result.answer == "No docs found."
+    assert result.citations == []

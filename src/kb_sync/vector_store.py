@@ -237,7 +237,7 @@ def sync_articles(
     )
 
 
-def ask_store(client: Any, store_name: str, question: str, model: str = "gemini-2.5-flash") -> str:
+def ask_store(client: Any, store_name: str, question: str, model: str = "gemini-3.5-flash-lite") -> str:
     """Query the File Search Store using the verbatim OptiBot system prompt."""
     response = client.models.generate_content(
         model=model,

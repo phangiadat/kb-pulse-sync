@@ -17,7 +17,7 @@ class Config:
     seed_queries: tuple[str, ...] = ("youtube",)
     store_display_name: str = "kb-pulse-store"
     file_search_store_name: str | None = None
-    gemini_model: str = "gemini-2.5-flash"
+    gemini_model: str = "gemini-3.5-flash-lite"
     output_dir: Path = Path("data/articles")
     max_tokens_per_chunk: int = 500
     max_overlap_tokens: int = 50
@@ -50,7 +50,7 @@ def load_config(load_dotenv_file: bool = True) -> Config:
         seed_queries=_parse_seed_queries(os.getenv("SEED_QUERIES", "youtube")),
         store_display_name=os.getenv("STORE_DISPLAY_NAME", "kb-pulse-store").strip(),
         file_search_store_name=store_override,
-        gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+        gemini_model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip(),
         output_dir=Path(os.getenv("OUTPUT_DIR", "data/articles")),
         max_tokens_per_chunk=int(os.getenv("MAX_TOKENS_PER_CHUNK", "500")),
         max_overlap_tokens=int(os.getenv("MAX_OVERLAP_TOKENS", "50")),

@@ -29,4 +29,4 @@ def test_load_config_parses_defaults_and_seed_queries(monkeypatch):
     assert cfg.seed_queries == ("youtube", "weather")
     assert cfg.max_tokens_per_chunk == 500
     assert cfg.max_overlap_tokens == 50
-    assert cfg.gemini_model == "gemini-2.5-flash"
+    assert cfg.gemini_model == "gemini-3.5-flash-lite"

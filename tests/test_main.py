@@ -12,7 +12,7 @@ def test_main_runs_pipeline_and_returns_zero(tmp_path):
         seed_queries=("youtube",),
         store_display_name="kb-pulse-store",
         file_search_store_name=None,
-        gemini_model="gemini-2.5-flash",
+        gemini_model="gemini-3.5-flash-lite",
         output_dir=tmp_path,
         max_tokens_per_chunk=500,
         max_overlap_tokens=50,
@@ -45,7 +45,7 @@ def test_main_ask_mode_queries_store_and_returns_zero(capsys):
         api_key="k",
         store_display_name="kb-pulse-store",
         file_search_store_name="fileSearchStores/s1",
-        gemini_model="gemini-2.5-flash",
+        gemini_model="gemini-3.5-flash-lite",
     )
     with (
         patch("main.load_config", return_value=fake_cfg),
@@ -66,7 +66,7 @@ def test_main_ask_handles_non_cp1252_unicode_and_uses_build_client(monkeypatch):
         api_key="k",
         store_display_name="kb-pulse-store",
         file_search_store_name="fileSearchStores/s1",
-        gemini_model="gemini-2.5-flash",
+        gemini_model="gemini-3.5-flash-lite",
     )
     buf = io.BytesIO()
     cp1252_stdout = io.TextIOWrapper(buf, encoding="cp1252", errors="strict")
